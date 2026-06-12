@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>528 Loving Health</title>
+    
+    <!-- ETIQUETAS PWA PARA INSTALAR EN CELULARES -->
+    <meta name="theme-color" content="#020617">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="528 Health">
+    
+    <!-- Ícono de la aplicación (Placeholder temporal) -->
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/755/755107.png">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/755/755107.png">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lottie Player Library -->
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --bg-base: #020617; /* Slate 950 */
+            --bg-card: rgba(15, 23, 42, 0.6); /* Slate 900 blur */
+            --brand-neon: #10b981; /* Emerald 500 */
+            --brand-neon-glow: rgba(16, 185, 129, 0.6);
+            --brand-gold: #fbbf24;
+            --brand-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --text-main: #f8fafc;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 100px;
+        }
+
+        h1, h2, h3, .serif-font { font-family: 'Playfair Display', serif; }
+
+        /* Fondo con Gradiente Dinámico que "respira" */
+        .animated-bg {
+            position: fixed;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
+                        radial-gradient(circle at 80% 20%, rgba(251, 191, 36, 0.05) 0%, transparent 30%);
+            background-size: 100% 100%;
+            animation: breathe 15s ease-in-out infinite alternate;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        @keyframes breathe {
+            0% { transform: scale(1) rotate(0deg); }
+            100% { transform: scale(1.1) rotate(5deg); }
+        }
+
+        /* Burbujas Parallax (Fermentación) */
+        .parallax-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; pointer-events: none; overflow: hidden;
+        }
+        .bubble {
+            position: absolute;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.1), rgba(16, 185, 129, 0.05));
+            border-radius: 50%;
+            box-shadow: inset 0 0 10px rgba(16,185,129,0.1);
+            animation: floatUp infinite linear;
+            transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        @keyframes floatUp {
+            0% { top: 110vh; opacity: 0; transform: scale(0.5); }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: -10vh; opacity: 0; transform: scale(1.2); }
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(255,255,255,0.02);
+            border-radius: 24px;
+        }
+
+        /* Texto con Degradado */
+        .gradient-text {
+            background: linear-gradient(to right, #34d399, #10b981, #059669);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .gradient-text-gold {
+            background: linear-gradient(to right, #fde68a, #fbbf24, #d97706);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Vistas y Transiciones */
+        .view-section { display: none; opacity: 0; transform: translateY(30px) scale(0.95); transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .view-section.active { display: block; opacity: 1; transform: translateY(0) scale(1); animation: slideFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes slideFadeUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Categorías con Imagen de Fondo Mejorada */
+        .category-btn {
+            position: relative; overflow: hidden; border-radius: 1.5rem; height: 160px;
+            border: 1px solid rgba(255,255,255,0.05); cursor: pointer;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.8);
+            transform: perspective(1000px) translateZ(0); transition: all 0.4s ease;
+        }
+        .category-btn::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(to top, #020617 10%, rgba(2,6,23,0.6) 50%, transparent 100%); z-index: 10;
+        }
+        .category-btn:hover {
+            transform: perspective(1000px) translateZ(20px) translateY(-5px);
+            border-color: var(--brand-neon);
+            box-shadow: 0 15px 40px var(--brand-neon-glow);
+        }
+        .category-btn img { transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94); width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; }
+        .category-btn:hover img { transform: scale(1.15) rotate(2deg); }
+        .category-content { position: relative; z-index: 20; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 20px; }
+
+        /* Controles de Cantidad Interactivos */
+        .product-row { background: rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.03); transition: all 0.3s; margin-bottom: 8px; border-radius: 12px; }
+        .product-row:hover { background: rgba(255,255,255,0.05); transform: translateX(5px); border-left: 3px solid var(--brand-neon); }
+        .qty-ctrl { display: flex; align-items: center; background: rgba(0,0,0,0.4); border-radius: 30px; padding: 4px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); }
+        
+        .qty-btn {
+            background: rgba(255,255,255,0.1); color: white; width: 38px; height: 38px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; font-size: 1.4rem; cursor: pointer;
+            transition: all 0.2s; position: relative; overflow: hidden;
+        }
+        .qty-btn:active { transform: scale(0.85); background: var(--brand-neon); }
+        .qty-input { width: 40px; text-align: center; border: none; background: transparent; color: var(--brand-neon); font-weight: bold; font-size: 1.2rem; outline: none; pointer-events: none;}
+
+        /* Visual Feedback Flotante (+1) */
+        .feedback-float {
+            position: fixed; color: #34d399; font-weight: 800; font-size: 1.5rem; text-shadow: 0 0 10px rgba(52,211,153,0.8);
+            pointer-events: none; z-index: 9999; animation: floatUpFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes floatUpFade { 0% { transform: translateY(0) scale(0.5); opacity: 0; } 20% { transform: translateY(-10px) scale(1.2); opacity: 1; } 100% { transform: translateY(-50px) scale(1); opacity: 0; } }
+
+        /* Efecto Ripple */
+        .ripple {
+            position: absolute; border-radius: 50%; transform: scale(0); animation: ripple-anim 0.6s linear; background-color: rgba(255, 255, 255, 0.3);
+        }
+        @keyframes ripple-anim { to { transform: scale(4); opacity: 0; } }
+
+        /* Carrito Flotante Lottie */
+        .floating-cart {
+            position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%);
+            background: var(--brand-gradient); color: #fff; padding: 12px 25px; border-radius: 40px;
+            box-shadow: 0 10px 30px var(--brand-neon-glow), inset 0 2px 10px rgba(255,255,255,0.3);
+            display: flex; align-items: center; justify-content: space-between; width: 92%; max-width: 450px;
+            z-index: 50; cursor: pointer; transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .floating-cart.visible { bottom: 20px; }
+        .floating-cart:hover { transform: translateX(-50%) translateY(-5px) scale(1.02); filter: brightness(1.1); }
+        .pop-anim { animation: popBounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popBounce { 0% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.1); box-shadow: 0 20px 40px rgba(16,185,129,0.8); } 100% { transform: translateX(-50%) scale(1); } }
+
+        /* Overlay Lottie Success */
+        #lottie-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(2,6,23,0.9);
+            backdrop-filter: blur(10px); z-index: 9999; display: none; flex-direction: column; justify-content: center; align-items: center;
+        }
+
+    </style>
+</head>
+<body class="p-3 sm:p-6 text-gray-200">
+
+    <!-- Fondo Animado CSS -->
+    <div class="animated-bg"></div>
+    
+    <!-- Contenedor Parallax JS -->
+    <div class="parallax-container" id="parallax-layer">
+        <!-- Burbujas inyectadas por JS -->
+    </div>
+
+    <div class="w-full max-w-3xl mx-auto glass-card p-5 sm:p-8 relative mt-2">
+        
+        <!-- Header -->
+        <div class="text-center mb-8 border-b border-gray-700/50 pb-6 relative">
+            <!-- Lottie Animación Sutil (Hojas/Naturaleza) -->
+            <div class="absolute -top-10 left-1/2 transform -translate-x-1/2 w-40 opacity-50 pointer-events-none">
+                <lottie-player src="https://assets2.lottiefiles.com/packages/lf20_aw214pcu.json" background="transparent" speed="0.5" loop autoplay></lottie-player>
+            </div>
+
+            <h1 class="text-5xl md:text-6xl font-bold tracking-tight mb-1 mt-6">
+                <span class="gradient-text serif-font">528</span>
+            </h1>
+            <h2 class="text-xl serif-font italic text-gray-300 mb-4 opacity-90 drop-shadow-md">Loving Health</h2>
+            
+            <div class="flex justify-center gap-3 text-[10px] uppercase font-bold tracking-widest flex-wrap mt-2">
+                <span class="px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.2)]">Sin Gluten</span>
+                <span class="px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.2)]">Sin Azúcar</span>
+                <span class="px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.2)]">Sin Conservantes</span>
+            </div>
+        </div>
+
+        <!-- VISTA: MENÚ PRINCIPAL -->
+        <div id="view-home" class="view-section active">
+            <h3 class="text-center text-gray-400 mb-6 font-medium tracking-widest text-xs uppercase flex items-center justify-center gap-2">
+                <span class="w-8 h-px bg-gray-600"></span> Selección Botánica <span class="w-8 h-px bg-gray-600"></span>
+            </h3>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                <!-- Yogures -->
+                <button onclick="openCategory('Yogures de Kéfir')" class="category-btn group interactive-btn">
+                    <img src="https://images.unsplash.com/photo-1550411294-85b5cc1a49f1?auto=format&fit=crop&w=600&q=80" alt="Yogures" onerror="this.src='https://placehold.co/600x400/0f172a/10b981?text=Yogures';">
+                    <div class="category-content">
+                        <span class="font-serif text-2xl font-bold tracking-wide text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">Yogures de Kéfir</span>
+                    </div>
+                </button>
+                
+                <!-- Kombuchas -->
+                <button onclick="openCategory('Kombuchas')" class="category-btn group interactive-btn">
+                    <img src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80" alt="Kombuchas" onerror="this.src='https://placehold.co/600x400/0f172a/10b981?text=Kombuchas';">
+                    <div class="category-content">
+                        <span class="font-serif text-2xl font-bold tracking-wide text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">Kombuchas</span>
+                    </div>
+                </button>
+
+                <!-- Sodas -->
+                <button onclick="openCategory('Sodas Kéfir')" class="category-btn group interactive-btn">
+                    <img src="https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80" alt="Sodas" onerror="this.src='https://placehold.co/600x400/0f172a/10b981?text=Sodas';">
+                    <div class="category-content">
+                        <span class="font-serif text-2xl font-bold tracking-wide text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">Sodas Kéfir</span>
+                    </div>
+                </button>
+                
+                <!-- Vinagres -->
+                <button onclick="openCategory('Vinagres Con la Madre')" class="category-btn group interactive-btn">
+                    <img src="https://images.unsplash.com/photo-1596647271891-628d097c02b2?auto=format&fit=crop&w=600&q=80" alt="Vinagres" onerror="this.src='https://placehold.co/600x400/0f172a/10b981?text=Vinagres';">
+                    <div class="category-content">
+                        <span class="font-serif text-2xl font-bold tracking-wide text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">Vinagres Clásicos</span>
+                    </div>
+                </button>
+                
+                <!-- Chucruts -->
+                <button onclick="openCategory('Chucruts Artesanales')" class="category-btn group interactive-btn">
+                    <img src="https://images.unsplash.com/photo-1626200419166-5b565dcb2a35?auto=format&fit=crop&w=600&q=80" alt="Chucruts" onerror="this.src='https://placehold.co/600x400/0f172a/10b981?text=Chucruts';">
+                    <div class="category-content">
+                        <span class="font-serif text-2xl font-bold tracking-wide text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">Chucruts Vivos</span>
+                    </div>
+                </button>
+                
+                <!-- Golden Shots -->
+                <button onclick="openCategory('Golden Shots')" class="category-btn group interactive-btn border-amber-500/30 hover:border-amber-400">
+                    <img src="https://images.unsplash.com/photo-1611078811413-14b304fceb15?auto=format&fit=crop&w=600&q=80" alt="Golden Shots" onerror="this.src='https://placehold.co/600x400/0f172a/fbbf24?text=Shots';">
+                    <div class="category-content">
+                        <span class="font-serif text-2xl font-bold tracking-wide text-amber-300 drop-shadow-[0_0_10px_rgba(251,191,36,0.5)]">Golden Shots</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- VISTA: CATEGORÍA DE PRODUCTOS -->
+        <div id="view-category" class="view-section">
+            <div class="flex items-center mb-6 border-b border-gray-700/50 pb-4">
+                <button onclick="goHome(event)" class="text-gray-400 mr-4 hover:text-emerald-400 bg-gray-800/50 p-2.5 rounded-full border border-gray-700 interactive-btn shadow-lg backdrop-blur-md">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+                <h3 id="category-title" class="text-2xl serif-font text-white tracking-wide gradient-text">Categoría</h3>
+            </div>
+            
+            <div id="product-list" class="space-y-1 mb-8 min-h-[200px]">
+                <!-- Inyectado por JS -->
+            </div>
+            
+            <div class="mt-6 flex justify-between gap-4">
+                <button onclick="goHome(event)" class="w-full interactive-btn bg-transparent border border-gray-600 text-gray-300 py-3 rounded-full font-medium hover:bg-gray-800 hover:border-gray-500 transition-all">Volver al Menú</button>
+                <button onclick="goToSummary(event)" class="w-full interactive-btn bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 py-3 rounded-full font-bold shadow-[0_0_15px_rgba(16,185,129,0.2)] hover:bg-emerald-500/30 transition-all">Ver Pedido</button>
+            </div>
+        </div>
+
+        <!-- VISTA: RESUMEN Y CHECKOUT -->
+        <div id="view-summary" class="view-section">
+            <div class="flex items-center mb-6 border-b border-gray-700/50 pb-4">
+                <button onclick="goHome(event)" class="text-gray-400 mr-4 hover:text-emerald-400 bg-gray-800/50 p-2.5 rounded-full border border-gray-700 interactive-btn shadow-lg backdrop-blur-md">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+                <h3 class="text-2xl serif-font text-white tracking-wide">Matriz de Pedido</h3>
+            </div>
+            
+            <div class="bg-gray-900/60 p-5 rounded-2xl border border-gray-700/50 mb-6 min-h-[120px] shadow-inner" id="order-summary-list">
+                <!-- Inyectado por JS -->
+            </div>
+            
+            <div class="flex justify-between items-center mb-8 px-5 py-4 bg-emerald-900/20 rounded-xl border border-emerald-500/30 shadow-[0_0_20px_rgba(16,185,129,0.1)]">
+                <span class="text-lg text-gray-300 font-medium tracking-wide">Inversión Biológica:</span>
+                <span class="text-3xl font-bold gradient-text drop-shadow-[0_0_8px_rgba(16,185,129,0.4)]"><span id="final-total">0</span> <span class="text-xl">Bs.</span></span>
+            </div>
+
+            <div class="mt-4 flex flex-col gap-3">
+                <button onclick="procesarEnvio(event)" class="interactive-btn w-full flex justify-center items-center gap-3 font-bold text-lg tracking-wide group bg-gradient-to-r from-emerald-500 to-green-600 text-white py-4 rounded-full shadow-[0_5px_25px_rgba(16,185,129,0.5)] border border-emerald-400 hover:brightness-110">
+                    <svg class="w-6 h-6 fill-current transition-transform group-hover:scale-110" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                    Confirmar por WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carrito Flotante (Lottie Icon) -->
+    <div id="floating-cart" class="floating-cart interactive-btn" onclick="goToSummary(event)">
+        <div class="flex items-center gap-2">
+            <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center -ml-1">
+                <!-- Shopping Cart Lottie -->
+                <lottie-player src="https://assets10.lottiefiles.com/packages/lf20_fzoupyne.json" background="transparent" speed="1" style="width: 30px; height: 30px;" loop autoplay></lottie-player>
+            </div>
+            <span class="font-semibold tracking-wide text-sm">Cesta (<span id="cart-items-count">0</span>)</span>
+        </div>
+        <div class="font-bold text-xl tracking-wider"><span id="cart-total-floating">0</span> Bs.</div>
+    </div>
+
+    <!-- Pantalla de Éxito Lottie -->
+    <div id="lottie-overlay">
+        <lottie-player id="success-lottie" src="https://assets9.lottiefiles.com/packages/lf20_lk80fpsm.json" background="transparent" speed="1" style="width: 250px; height: 250px;"></lottie-player>
+        <h2 class="text-2xl text-emerald-400 font-bold mt-4 tracking-wide">¡Conectando!</h2>
+        <p class="text-gray-400 mt-2">Abriendo WhatsApp...</p>
+    </div>
+
+    <script>
+        // Efecto Ripple Universal
+        document.querySelectorAll('.interactive-btn').forEach(btn => {
+            btn.addEventListener('mousedown', function(e) {
+                let rect = this.getBoundingClientRect();
+                let x = e.clientX - rect.left;
+                let y = e.clientY - rect.top;
+                let ripple = document.createElement('span');
+                ripple.className = 'ripple';
+                ripple.style.left = x + 'px';
+                ripple.style.top = y + 'px';
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+
+        // Parallax Effect (Burbujas en el fondo)
+        function initParallax() {
+            const container = document.getElementById('parallax-layer');
+            for(let i=0; i<15; i++){
+                let bubble = document.createElement('div');
+                bubble.className = 'bubble parallax-bubble';
+                let size = Math.random() * 80 + 20;
+                bubble.style.width = size + 'px';
+                bubble.style.height = size + 'px';
+                bubble.style.left = Math.random() * 100 + 'vw';
+                bubble.style.animationDuration = (Math.random() * 15 + 10) + 's';
+                bubble.style.animationDelay = (Math.random() * 5) + 's';
+                container.appendChild(bubble);
+            }
+            
+            document.addEventListener('mousemove', (e) => {
+                const x = (window.innerWidth - e.pageX * 2) / 100;
+                const y = (window.innerHeight - e.pageY * 2) / 100;
+                document.querySelectorAll('.parallax-bubble').forEach((el, index) => {
+                    const speed = (index % 5) + 1;
+                    el.style.transform = `translate(${x * speed}px, ${y * speed}px)`;
+                });
+            });
+        }
+        initParallax();
+
+        // Base de Datos Central
+        const productos = [
+            { id: 'kn200', nombre: 'Kéfir Natural (200 ml)', precio: 8, cat: 'Yogures de Kéfir' },
+            { id: 'kn500', nombre: 'Kéfir Natural (500 ml)', precio: 16, cat: 'Yogures de Kéfir' },
+            { id: 'kn100', nombre: 'Kéfir Natural (1 Litro)', precio: 25, cat: 'Yogures de Kéfir' },
+            { id: 'kv200', nombre: 'Kéfir Vainilla (200 ml)', precio: 9, cat: 'Yogures de Kéfir' },
+            { id: 'kv500', nombre: 'Kéfir Vainilla (500 ml)', precio: 21, cat: 'Yogures de Kéfir' },
+            { id: 'kv100', nombre: 'Kéfir Vainilla (1 Litro)', precio: 30, cat: 'Yogures de Kéfir' },
+            { id: 'kf200', nombre: 'Kéfir Lemon Pie / Mora Jamaica (200 ml)', precio: 9, cat: 'Yogures de Kéfir' },
+            { id: 'kf500', nombre: 'Kéfir Lemon Pie / Mora Jamaica (500 ml)', precio: 21, cat: 'Yogures de Kéfir' },
+            { id: 'kf100', nombre: 'Kéfir Lemon Pie / Mora Jamaica (1 Litro)', precio: 32, cat: 'Yogures de Kéfir' },
+            
+            { id: 'sk_mar', nombre: 'Soda Kéfir de Maracuyá', precio: 25, cat: 'Sodas Kéfir' },
+            { id: 'sk_lim_jen_cur', nombre: 'Soda Kéfir Limón-Jengibre-Cúrcuma', precio: 25, cat: 'Sodas Kéfir' },
+            { id: 'sk_jam', nombre: 'Soda Kéfir Flor de Jamaica', precio: 25, cat: 'Sodas Kéfir' },
+            { id: 'sk_lim_jen', nombre: 'Soda Kéfir Limón-Jengibre', precio: 25, cat: 'Sodas Kéfir' },
+            
+            { id: 'ko_mar', nombre: 'Kombucha de Maracuyá', precio: 25, cat: 'Kombuchas' },
+            { id: 'ko_fru', nombre: 'Kombucha de Frutos del Bosque', precio: 25, cat: 'Kombuchas' },
+            { id: 'ko_lim_jen', nombre: 'Kombucha de Limón - Jengibre', precio: 25, cat: 'Kombuchas' },
+            { id: 'ko_jam', nombre: 'Kombucha de Flor de Jamaica', precio: 25, cat: 'Kombuchas' },
+            { id: 'ko_lim_jen_cur', nombre: 'Kombucha de Limón - Jengibre - Cúrcuma', precio: 25, cat: 'Kombuchas' },
+
+            { id: 'vc475', nombre: 'Vinagre Sidra Clásico Roja (475 ml)', precio: 30, cat: 'Vinagres Con la Madre' },
+            { id: 'vc750', nombre: 'Vinagre Sidra (Roja/Verde/Amarilla) (750 ml)', precio: 40, cat: 'Vinagres Con la Madre' },
+            { id: 've750', nombre: 'Vinagre Sidra Especiado (750 ml)', precio: 45, cat: 'Vinagres Con la Madre' },
+            
+            { id: 'ch_ver', nombre: 'Chucrut Verde Clásico', precio: 30, cat: 'Chucruts Artesanales' },
+            { id: 'ch_mor', nombre: 'Chucrut Morado', precio: 30, cat: 'Chucruts Artesanales' },
+            { id: 'ch_dor', nombre: 'Chucrut Dorado', precio: 30, cat: 'Chucruts Artesanales' },
+
+            { id: 'gs_shot', nombre: 'Golden Shot (145 ml)', precio: 9, cat: 'Golden Shots' }
+        ];
+
+        let carrito = {};
+        productos.forEach(p => carrito[p.id] = 0);
+
+        function switchView(viewId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            const newView = document.getElementById(viewId);
+            void newView.offsetWidth; // Force Reflow para reiniciar animación
+            newView.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHome(e) {
+            if(e) addRipple(e);
+            switchView('view-home');
+            updateFloatingCart();
+        }
+
+        function openCategory(categoryName) {
+            document.getElementById('category-title').innerText = categoryName;
+            const listContainer = document.getElementById('product-list');
+            listContainer.innerHTML = ''; 
+            
+            const categoryProducts = productos.filter(p => p.cat === categoryName);
+            categoryProducts.forEach((prod, index) => {
+                listContainer.innerHTML += `
+                    <div class="product-row py-3 px-4 flex justify-between items-center" style="animation: slideFadeUp 0.4s ease forwards; animation-delay: ${index * 0.05}s; opacity:0;">
+                        <div class="flex-1 pr-3">
+                            <div class="font-medium text-gray-200 leading-tight mb-0.5 text-sm sm:text-base">${prod.nombre}</div>
+                            <div class="gradient-text font-bold text-sm drop-shadow-sm">${prod.precio.toFixed(2)} Bs.</div>
+                        </div>
+                        <div class="qty-ctrl">
+                            <button onclick="updateQty('${prod.id}', -1, event)" class="qty-btn interactive-btn" aria-label="Disminuir">-</button>
+                            <input type="text" id="input-${prod.id}" class="qty-input" value="${carrito[prod.id]}" readonly>
+                            <button onclick="updateQty('${prod.id}', 1, event)" class="qty-btn interactive-btn" aria-label="Aumentar">+</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            switchView('view-category');
+            updateFloatingCart();
+        }
+
+        function showFloatingFeedback(x, y, text) {
+            const feedback = document.createElement('div');
+            feedback.innerText = text;
+            feedback.className = 'feedback-float';
+            feedback.style.left = `${x - 10}px`;
+            feedback.style.top = `${y - 10}px`;
+            document.body.appendChild(feedback);
+            setTimeout(() => feedback.remove(), 800);
+        }
+
+        function updateQty(id, change, event) {
+            addRipple(event);
+            let current = carrito[id];
+            let newVal = current + change;
+            if (newVal < 0) newVal = 0;
+            if (newVal > 50) newVal = 50; 
+            
+            carrito[id] = newVal;
+            document.getElementById(`input-${id}`).value = newVal;
+
+            if (change > 0) {
+                showFloatingFeedback(event.clientX, event.clientY, '+1');
+                // Efecto Pop en el carrito flotante
+                const cartEl = document.getElementById('floating-cart');
+                cartEl.classList.remove('pop-anim');
+                void cartEl.offsetWidth; 
+                cartEl.classList.add('pop-anim');
+            }
+
+            updateFloatingCart();
+        }
+
+        function addRipple(e) {
+            let rect = e.currentTarget.getBoundingClientRect();
+            let ripple = document.createElement('span');
+            ripple.className = 'ripple';
+            ripple.style.left = (e.clientX - rect.left) + 'px';
+            ripple.style.top = (e.clientY - rect.top) + 'px';
+            e.currentTarget.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        }
+
+        function updateFloatingCart() {
+            let totalBs = 0, totalItems = 0;
+            productos.forEach(p => {
+                if(carrito[p.id] > 0) {
+                    totalItems += carrito[p.id];
+                    totalBs += carrito[p.id] * p.precio;
+                }
+            });
+
+            const cartEl = document.getElementById('floating-cart');
+            const isSummaryActive = document.getElementById('view-summary').classList.contains('active');
+            
+            if (totalItems > 0 && !isSummaryActive) {
+                cartEl.classList.add('visible');
+                document.getElementById('cart-items-count').innerText = totalItems;
+                document.getElementById('cart-total-floating').innerText = totalBs.toFixed(2);
+            } else {
+                cartEl.classList.remove('visible');
+            }
+        }
+
+        function goToSummary(e) {
+            if(e) addRipple(e);
+            switchView('view-summary');
+            updateFloatingCart(); 
+            
+            const summaryDiv = document.getElementById('order-summary-list');
+            let html = '';
+            let total = 0;
+
+            productos.forEach(prod => {
+                const qty = carrito[prod.id];
+                if (qty > 0) {
+                    const subtotal = qty * prod.precio;
+                    total += subtotal;
+                    html += `
+                        <div class="flex justify-between border-b border-gray-700/50 py-3 last:border-0 items-center">
+                            <div class="flex flex-col">
+                                <span class="text-gray-200 font-medium text-sm">${prod.nombre}</span>
+                                <span class="text-gray-400 text-xs mt-0.5">Cant: ${qty}</span>
+                            </div>
+                            <span class="gradient-text font-bold text-base filter drop-shadow-sm">${subtotal} Bs.</span>
+                        </div>
+                    `;
+                }
+            });
+
+            if (total === 0) {
+                html = `<div class="text-gray-500 text-center mt-4 italic py-4">Matriz biológica vacía.</div>`;
+            }
+
+            summaryDiv.innerHTML = html;
+            document.getElementById('final-total').innerText = total.toFixed(2);
+        }
+
+        function procesarEnvio(e) {
+            addRipple(e);
+            let total = 0, itemsCount = 0, items = "";
+
+            productos.forEach(prod => {
+                const qty = carrito[prod.id];
+                if (qty > 0) {
+                    items += `🌿 ${qty}x ${prod.nombre} - ${qty * prod.precio} Bs.%0A`;
+                    total += qty * prod.precio;
+                    itemsCount++;
+                }
+            });
+
+            if (itemsCount === 0) return; // Si está vacío no hace nada
+
+            let msg = `¡Hola! 🌿 Quiero realizar el siguiente pedido a 528 Loving Health:%0A%0A${items}%0A*Inversión total: ${total} Bs.*%0A%0A¡Quedo a la espera para coordinar!`;
+            
+            // Mostrar Lottie Success Modal
+            const overlay = document.getElementById('lottie-overlay');
+            overlay.style.display = 'flex';
+            const player = document.getElementById('success-lottie');
+            player.play();
+
+            // Esperar a que la animación termine (aprox 1.8 seg) y abrir WhatsApp
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                window.location.href = `https://wa.me/59160715650?text=${msg}`;
+            }, 1800);
+        }
+    </script>
+</body>
+</html>
